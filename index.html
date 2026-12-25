@@ -99,7 +99,7 @@
 <body>
   <div class="wrap">
     <h1>تفعيل GoldHEN</h1>
-    <p class="sub">قراءة تقريبية للتحديث من المتصفح + اختيار الإصدار لتفعيل GoldHEN.</p>
+    <p class="sub">قراءة تقريبية للتحديث من المتصفح + تحميل ملف GoldHEN الموحد.</p>
 
     <div class="detect">
       <div id="uaText">جاري فحص المتصفح...</div>
@@ -113,6 +113,7 @@
   </div>
 
   <script>
+    const PAYLOAD_URL = "./payloads/goldhen.bin";
     const firmwares = [
       "5.05", "6.72", "7.02", "7.55",
       "9.00", "9.03", "9.04", "9.50", "9.60",
@@ -139,11 +140,7 @@
     }
 
     const detected = detectFirmware();
-    if (detected) {
-      badgeEl.textContent = "الإصدار المقترح: " + detected;
-    } else {
-      badgeEl.textContent = "لم يُعرف تلقائياً";
-    }
+    badgeEl.textContent = detected ? "الإصدار المقترح: " + detected : "لم يُعرف تلقائياً";
 
     function selectFw(fw) {
       selectedFw = fw;
@@ -151,7 +148,7 @@
         b.classList.toggle("active", b.dataset.fw === fw);
       });
       btnEl.textContent = "تفعيل GoldHEN (" + fw + ")";
-      statusEl.textContent = "المسار المتوقع: ./payloads/" + fw + "/goldhen.bin";
+      statusEl.textContent = "المسار المربوط: " + PAYLOAD_URL;
     }
 
     firmwares.forEach(fw => {
@@ -164,23 +161,18 @@
       grid.appendChild(b);
     });
 
-    if (firmwares.includes(detected)) {
-      selectFw(detected);
-    } else {
-      selectFw("14.04");
-    }
+    selectFw(firmwares.includes(detected) ? detected : "14.04");
 
     btnEl.onclick = async () => {
       if (!selectedFw) return;
-      const url = "./payloads/" + selectedFw + "/goldhen.bin";
-      statusEl.textContent = "جاري التحقق من وجود الملف: " + url;
+      statusEl.textContent = "جاري التحقق من وجود الملف: " + PAYLOAD_URL;
       try {
-        const res = await fetch(url, { cache: "no-store" });
+        const res = await fetch(PAYLOAD_URL, { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        statusEl.textContent = "تم العثور على ملف GoldHEN لإصدار " + selectedFw + " — جاري التحميل...";
-        window.location.href = url;
+        statusEl.textContent = "تم العثور على goldhen.bin لإصدار " + selectedFw + " — جاري التحميل...";
+        window.location.href = PAYLOAD_URL;
       } catch (e) {
-        statusEl.textContent = "الملف غير مرفوع بعد في المستودع (" + url + "). ارفع ملفات الثغرة و goldhen.bin أولاً.";
+        statusEl.textContent = "الملف غير موجود بعد في " + PAYLOAD_URL + ". ارفع goldhen.bin داخل مجلد payloads.";
       }
     };
   </script>
